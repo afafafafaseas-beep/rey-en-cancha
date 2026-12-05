@@ -1,0 +1,8 @@
+{
+  "name": "rey-en-cancha",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/correr.mjs"
+  }
+}

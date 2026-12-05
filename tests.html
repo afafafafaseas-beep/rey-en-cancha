@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pruebas · Rey en Cancha</title>
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="barra"><a class="btn sec volver" href="./#/config" aria-label="Volver">←</a><h1>Pruebas automáticas</h1></header>
+      <p>Prueban la lógica de reglas: fin de partido, cola, tope, titulares y suplentes, puntaje, deshacer, esperas y respaldo.</p>
+      <div id="resumen" class="tarjeta">Corriendo…</div>
+      <ul id="lista" class="lista"></ul>
+    </div>
+    <script type="module">
+      import { correr } from './tests/todos.js';
+      const r = await correr();
+      const mal = r.filter((x) => !x.ok);
+      const resumen = document.getElementById('resumen');
+      resumen.className = `tarjeta ${mal.length ? 'peligro' : 'ok'}`;
+      resumen.textContent = mal.length ? `${mal.length} de ${r.length} pruebas fallaron` : `Las ${r.length} pruebas dan bien ✔`;
+      const lista = document.getElementById('lista');
+      for (const x of r) {
+        const li = document.createElement('li');
+        li.className = x.ok ? 'prueba-ok' : 'prueba-mal';
+        li.textContent = `${x.ok ? '✔' : '✘'} ${x.nombre}${x.ok ? '' : ' — ' + x.error}`;
+        lista.append(li);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Rey en Cancha",
+  "short_name": "Rey en Cancha",
+  "description": "Cola de rey en cancha, marcador y estadísticas para el vóley recreativo.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071330",
+  "theme_color": "#071330",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
