@@ -199,12 +199,12 @@ export async function pantallaMarcador() {
       ),
       cruces,
       franja,
-      h('div', { class: 'mitades' }, mitad('A'), mitad('B')),
+      h('div', { class: 'mitades' }, mitad('A'), h('div', { class: 'red-marcador', 'aria-hidden': 'true' }), mitad('B')),
       h(
         'div',
         { class: 'abajo' },
         boton('Cancelar partido', cancelar, 'chato'),
-        h('span', { class: 'chico', style: { flex: '1', textAlign: 'right', color: '#ccc' } }, `A ${S.cfg.puntosGanar} por ${S.cfg.diferencia} · máx. ${S.cfg.puntoMaximo}`),
+        h('span', { class: 'chico', style: { flex: '1', textAlign: 'right', color: '#a3afc0', fontWeight: '700' } }, `A ${S.cfg.puntosGanar} por ${S.cfg.diferencia} · máx. ${S.cfg.puntoMaximo}`),
       ),
     ];
     raiz.replaceChildren(...partes.filter(Boolean));

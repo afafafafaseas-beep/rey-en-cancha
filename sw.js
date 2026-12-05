@@ -1,7 +1,7 @@
 // Service worker: guarda la app en el celular para que funcione sin internet.
 // Al publicar una versión nueva, cambiá CACHE (y VERSION_APP en js/version.js).
 
-const CACHE = 'rey-en-cancha-1.0.0';
+const CACHE = 'rey-en-cancha-1.1.0';
 
 const ARCHIVOS = [
   './',
@@ -14,6 +14,7 @@ const ARCHIVOS = [
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'js/main.js',
+  'js/iconos.js',
   'js/version.js',
   'js/ui.js',
   'js/db.js',

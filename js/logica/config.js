@@ -17,7 +17,7 @@ export const CONFIG_DEFECTO = Object.freeze({
   minPartidosDia: 3,      // para el MVP del día
   minPartidosMes: 8,      // para el ranking del mes
   pin: null,              // 4 dígitos, se elige la primera vez
-  tema: 'claro',
+  tema: 'oscuro',         // 'oscuro' o 'claro' (para pleno sol)
 });
 
 export function completarConfig(c) {

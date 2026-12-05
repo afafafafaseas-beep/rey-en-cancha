@@ -14,7 +14,8 @@ import { pantallaTarjeta } from './pantallas/tarjeta.js';
 import { pantallaRanking } from './pantallas/ranking.js';
 import { pantallaJugadores, pantallaJugador } from './pantallas/jugadores.js';
 import { pantallaConfig } from './pantallas/config.js';
-import { archivarMeses } from './acciones.js';
+import { archivarMeses, guardarConfig, guardarMeta } from './acciones.js';
+import { icono } from './iconos.js';
 
 ruta('bienvenida', pantallaBienvenida);
 ruta('inicio', pantallaInicio);
@@ -33,8 +34,42 @@ ruta('config', pantallaConfig);
 // En modo árbitro solo se puede ver la cancha (sin editar) y usar el marcador.
 const PERMITIDAS_ARBITRO = new Set(['cancha', 'marcador']);
 
-ponerGuardia(async (nombre) => {
+// ---------- Barra de abajo ----------
+const SECCIONES = [
+  { id: 'cancha', texto: 'Cancha', href: '#/inicio', icono: 'pelota', rutas: ['inicio', 'cancha', 'equipo', 'sueltos', 'resultado'] },
+  { id: 'estadisticas', texto: 'Estadísticas', href: '#/estadisticas', icono: 'estadisticas', rutas: ['estadisticas'] },
+  { id: 'ranking', texto: 'Ranking', href: '#/ranking', icono: 'ranking', rutas: ['ranking'] },
+  { id: 'jugadores', texto: 'Jugadores', href: '#/jugadores', icono: 'jugadores', rutas: ['jugadores', 'jugador'] },
+  { id: 'ajustes', texto: 'Ajustes', href: '#/config', icono: 'ajustes', rutas: ['config'] },
+];
+
+function crearNav() {
+  const nav = h(
+    'nav',
+    { id: 'nav', 'aria-label': 'Secciones' },
+    h('div', { class: 'items' }, SECCIONES.map((s) => h('a', { href: s.href, 'data-sec': s.id }, icono(s.icono), h('span', null, s.texto)))),
+  );
+  document.body.append(nav);
+  return nav;
+}
+
+function actualizarNav(nombre, args) {
+  const nav = document.getElementById('nav') || crearNav();
+  const visible = !!S.cfg.pin && !S.meta.arbitro && !['marcador', 'bienvenida'].includes(nombre);
+  document.body.classList.toggle('con-nav', visible);
+  let sec = SECCIONES.find((s) => s.rutas.includes(nombre))?.id;
+  if (nombre === 'tarjeta') sec = args[0] === 'mes' ? 'ranking' : 'estadisticas';
+  for (const a of nav.querySelectorAll('a')) {
+    const activo = a.dataset.sec === sec;
+    a.classList.toggle('activo', activo);
+    if (activo) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+}
+
+ponerGuardia(async (nombre, args) => {
   document.body.classList.toggle('modo-marcador', nombre === 'marcador');
+  actualizarNav(nombre, args);
   if (!S.cfg.pin && nombre !== 'bienvenida') {
     location.replace('#/bienvenida');
     return false;
@@ -97,6 +132,15 @@ async function arrancar() {
   } catch (e) {
     mostrarError(e);
     return;
+  }
+  // Versión 1.1: el diseño nuevo es oscuro; quien venía con el claro de antes pasa al oscuro una sola vez.
+  if (!S.meta.temaV2) {
+    try {
+      await guardarConfig({ ...S.cfg, tema: 'oscuro' });
+      await guardarMeta({ temaV2: true });
+    } catch (e) {
+      console.warn(e);
+    }
   }
   document.documentElement.dataset.tema = S.cfg.tema;
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

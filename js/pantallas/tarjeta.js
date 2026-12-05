@@ -8,7 +8,9 @@ import { fechaLarga, nombreMes, fechaLocal, mesDe } from '../logica/fechas.js';
 const W = 1080;
 const H = 1350;
 const FUENTE = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-const AMARILLO = '#f2b705';
+const AMARILLO = '#ffd23f';
+
+const NARANJA = '#ff7a2e';
 
 function lienzo() {
   const c = document.createElement('canvas');
@@ -16,29 +18,50 @@ function lienzo() {
   c.height = H;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#071330');
-  g.addColorStop(1, '#0a3a8c');
+  g.addColorStop(0, '#0b0f15');
+  g.addColorStop(1, '#18212e');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
+  // resplandor naranja arriba a la derecha y azul abajo a la izquierda
+  const r1 = ctx.createRadialGradient(W, 0, 0, W, 0, 900);
+  r1.addColorStop(0, 'rgba(255,106,31,0.42)');
+  r1.addColorStop(1, 'rgba(255,106,31,0)');
+  ctx.fillStyle = r1;
+  ctx.fillRect(0, 0, W, H);
+  const r2 = ctx.createRadialGradient(0, H, 0, 0, H, 800);
+  r2.addColorStop(0, 'rgba(37,99,235,0.28)');
+  r2.addColorStop(1, 'rgba(37,99,235,0)');
+  ctx.fillStyle = r2;
+  ctx.fillRect(0, 0, W, H);
   // red de vóley de fondo
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.045)';
   ctx.lineWidth = 2;
-  for (let x = -H; x < W; x += 60) {
+  for (let x = -H; x < W + H; x += 56) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x + H, H);
     ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, H);
+    ctx.lineTo(x + H, 0);
+    ctx.stroke();
   }
+  // franja naranja arriba
+  const f = ctx.createLinearGradient(0, 0, W, 0);
+  f.addColorStop(0, '#ff6a1f');
+  f.addColorStop(1, '#ffd23f');
+  ctx.fillStyle = f;
+  ctx.fillRect(0, 0, W, 16);
   ctx.textBaseline = 'alphabetic';
   return { c, ctx };
 }
 
 /** Escribe un texto achicando la letra si no entra. */
-function texto(ctx, t, x, y, { tam = 60, peso = 800, color = '#fff', max = W - 160, alinear = 'left' } = {}) {
+function texto(ctx, t, x, y, { tam = 60, peso = 800, color = '#fff', max = W - 160, alinear = 'left', italica = false } = {}) {
   let s = tam;
   ctx.textAlign = alinear;
   do {
-    ctx.font = `${peso} ${s}px ${FUENTE}`;
+    ctx.font = `${italica ? 'italic ' : ''}${peso} ${s}px ${FUENTE}`;
     if (ctx.measureText(t).width <= max) break;
     s -= 2;
   } while (s > 18);
@@ -97,13 +120,13 @@ export function dibujarDia(j) {
   const rey = reyDelDia(partidos);
   const { c, ctx } = lienzo();
   const X = 80;
-  texto(ctx, '🏐 VÓLEY', X, 140, { tam: 44, peso: 900, color: AMARILLO });
+  texto(ctx, '🏐 VÓLEY · REY EN CANCHA', X, 140, { tam: 40, peso: 900, color: NARANJA });
   const f = fechaLarga(j.date);
-  texto(ctx, f[0].toUpperCase() + f.slice(1), X, 240, { tam: 96, peso: 900 });
+  texto(ctx, f.toUpperCase(), X, 240, { tam: 92, peso: 900, italica: true });
 
   let y = 380;
   etiqueta(ctx, 'MVP del día', X, y);
-  texto(ctx, elMvp ? nombre(elMvp.id) : '—', X, y + 120, { tam: 120, peso: 900 });
+  texto(ctx, elMvp ? nombre(elMvp.id).toUpperCase() : '—', X, y + 120, { tam: 120, peso: 900, italica: true, color: AMARILLO });
   texto(ctx, elMvp ? `${fmtPuntajeCorto(elMvp.puntaje)} pts · ${elMvp.votos} ${elMvp.votos === 1 ? 'voto' : 'votos'} MVP · ${elMvp.partidos} partidos` : `Nadie llegó a ${S.cfg.minPartidosDia} partidos`, X, y + 185, {
     tam: 42,
     peso: 700,
@@ -135,9 +158,9 @@ export function dibujarMes(mes) {
   const r = resumenMes(todos, mes, S.cfg, res);
   const { c, ctx } = lienzo();
   const X = 80;
-  texto(ctx, '🏆 VÓLEY · RANKING', X, 140, { tam: 44, peso: 900, color: AMARILLO });
+  texto(ctx, '🏆 VÓLEY · RANKING DEL MES', X, 140, { tam: 40, peso: 900, color: NARANJA });
   const nm = nombreMes(mes);
-  texto(ctx, nm[0].toUpperCase() + nm.slice(1), X, 240, { tam: 96, peso: 900 });
+  texto(ctx, nm.toUpperCase(), X, 240, { tam: 92, peso: 900, italica: true });
 
   let y = 360;
   if (!top.length) {
@@ -145,11 +168,11 @@ export function dibujarMes(mes) {
   }
   top.forEach((fila, i) => {
     const yy = y + i * 118;
-    ctx.fillStyle = i === 0 ? AMARILLO : 'rgba(255,255,255,0.12)';
+    ctx.fillStyle = i === 0 ? AMARILLO : i < 3 ? NARANJA : 'rgba(255,255,255,0.12)';
     ctx.beginPath();
     ctx.arc(X + 42, yy + 40, 42, 0, Math.PI * 2);
     ctx.fill();
-    texto(ctx, String(i + 1), X + 42, yy + 58, { tam: 48, peso: 900, color: i === 0 ? '#1a1300' : '#fff', alinear: 'center', max: 80 });
+    texto(ctx, String(i + 1), X + 42, yy + 58, { tam: 48, peso: 900, color: i === 0 ? '#1a1300' : i < 3 ? '#170800' : '#fff', alinear: 'center', max: 80 });
     texto(ctx, nombre(fila.id), X + 115, yy + 60, { tam: 60, peso: 900, max: 600 });
     texto(ctx, `${fmtPuntaje(fila.puntaje)} pts`, W - X, yy + 60, { tam: 46, peso: 800, color: AMARILLO, alinear: 'right', max: 260 });
   });

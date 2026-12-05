@@ -6,6 +6,16 @@ import { empezarJornada, guardarConfig } from '../acciones.js';
 import { fechaLocal, fechaLarga } from '../logica/fechas.js';
 import { cerrarJornadaConRespaldo } from './cancha.js';
 import { cargarDemo, hayDemo } from '../demo.js';
+import { PELOTA } from '../iconos.js';
+
+const portada = (bajada) =>
+  h(
+    'header',
+    { class: 'portada' },
+    h('div', { class: 'pelota', html: PELOTA }),
+    h('h1', null, 'Rey', h('span', null, 'en Cancha')),
+    h('p', { class: 'bajada' }, bajada),
+  );
 
 export async function pantallaBienvenida() {
   if (S.cfg.pin) {
@@ -28,8 +38,7 @@ export async function pantallaBienvenida() {
   return h(
     'main',
     null,
-    h('h1', { style: { marginTop: '1em', fontSize: '2rem' } }, '🏐 Rey en Cancha'),
-    h('p', null, 'Organizá el vóley desde el celular: la cola, el marcador y las estadísticas, sin internet.'),
+    portada('La cola, el marcador y las estadísticas del vóley, sin internet.'),
     h('p', null, 'Todo queda guardado en este celular. Acordate de descargar un respaldo de vez en cuando.'),
     h('div', { class: 'tarjeta' }, h('h2', null, 'Antes de empezar'), h('p', null, 'Elegí un PIN de 4 dígitos para el modo árbitro.'), boton('Elegir PIN', elegir, 'pri grande')),
   );
@@ -51,7 +60,8 @@ export async function pantallaInicio() {
     aviso('Jornada empezada');
     ir('#/cancha');
   };
-  const partes = [h('h1', { style: { marginTop: '0.8em', fontSize: '1.9rem' } }, '🏐 Rey en Cancha'), h('p', { class: 'suave' }, `Hoy es ${fechaLarga(hoy)}.`)];
+  const f = fechaLarga(hoy);
+  const partes = [portada(`Hoy es ${f}. ¿Se juega?`)];
 
   if (j) {
     partes.push(
@@ -72,19 +82,9 @@ export async function pantallaInicio() {
       ),
     );
   } else {
-    partes.push(boton('Empezar jornada', empezar, 'pri grande', { style: { minHeight: '96px', fontSize: '1.6rem', margin: '18px 0' } }));
+    partes.push(boton('🏐 Empezar jornada', empezar, 'pri grande empezar'));
   }
 
-  partes.push(
-    h(
-      'div',
-      { class: 'grilla-botones' },
-      boton('Ranking del mes', () => ir('#/ranking')),
-      boton('Estadísticas', () => ir('#/estadisticas')),
-      boton('Jugadores', () => ir('#/jugadores')),
-      boton('Configuración', () => ir('#/config')),
-    ),
-  );
   if (!j && !hayDemo()) {
     partes.push(
       h(

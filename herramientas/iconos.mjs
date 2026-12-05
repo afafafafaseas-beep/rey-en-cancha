@@ -36,11 +36,11 @@ function png(w, h, rgba) {
 }
 
 const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
-const FONDO = hex('#071330');
-const FONDO2 = hex('#0a3a8c');
+const FONDO = hex('#232d3c');
+const FONDO2 = hex('#0b0f15');
 const BLANCO = [255, 255, 255];
-const AMARILLO = hex('#f2b705');
-const COSTURA = hex('#0a3a8c');
+const AMARILLO = hex('#ffd23f');
+const COSTURA = hex('#ff6a1f');
 
 function enPoligono(x, y, pts) {
   let dentro = false;

@@ -117,7 +117,7 @@ export async function pantallaConfig() {
         h('input', { id: 'cfg-cierre', class: 'campo', type: 'time', value: borrador.horaCierre, oninput: (e) => (borrador.horaCierre = e.target.value) }),
       ),
     ),
-    h('section', null, h('h2', null, 'Pantalla'), interruptor('tema', 'Modo oscuro', (v, modo) => (modo === 'leer' ? v === 'oscuro' : v ? 'oscuro' : 'claro'))),
+    h('section', null, h('h2', null, 'Pantalla'), interruptor('tema', 'Modo claro (para pleno sol)', (v, modo) => (modo === 'leer' ? v === 'claro' : v ? 'claro' : 'oscuro'))),
     h('div', { style: { height: '12px' } }),
     boton('Guardar cambios', guardar, 'pri grande'),
     h('div', { style: { height: '10px' } }),

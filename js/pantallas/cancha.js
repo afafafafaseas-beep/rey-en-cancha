@@ -10,6 +10,7 @@ import { cierreDelDia, hora, fechaLarga, fechaLocal } from '../logica/fechas.js'
 import { marcadorDe } from '../logica/partido.js';
 import { bandaArbitro, permitido } from './comunes.js';
 import { descargarRespaldo } from './respaldo.js';
+import { icono } from '../iconos.js';
 
 const MIN = 60000;
 const seguidas = (n) => `${n} ${n === 1 ? 'seguida' : 'seguidas'}`;
@@ -43,9 +44,9 @@ export async function pantallaCancha() {
   partes.push(
     h(
       'header',
-      { class: 'barra' },
-      h('h1', null, `${fechaLarga(j.date)}${j.demo ? ' · prueba' : ''}`),
-      h('span', { class: 'chip suave' }, hora(ahora)),
+      { class: 'cabecera' },
+      h('div', { class: 'marca' }, h('div', { class: 'etiqueta-chica' }, j.demo ? '🏐 Día de prueba' : '🏐 Rey en Cancha'), h('h1', null, fechaLarga(j.date))),
+      h('span', { class: 'reloj' }, hora(ahora)),
     ),
   );
   if (j.date !== fechaLocal()) {
@@ -104,43 +105,55 @@ export async function pantallaCancha() {
     const [aId, bId] = e.enCancha;
     const ventaja = S.cfg.ventajaRetador && e.rey;
     const r = rosterPartido(t(aId), t(bId));
-    const fila = (id, esRey) =>
-      h(
+    const score = enCurso ? marcadorDe(enCurso) : null;
+    const lado = (id, pos, pts) => {
+      const esRey = e.rey === id;
+      return h(
         'div',
-        { class: 'vs-equipo' },
-        esRey && h('span', { class: 'chip rey' }, '👑 REY'),
-        h('span', { class: 'nombre' }, `Equipo de ${capitanDe(id)}`),
-        !esRey && ventaja && h('span', { class: 'chip' }, `+${S.cfg.puntosVentaja} ventaja`),
+        { class: `lado ${pos} ${esRey ? 'es-rey' : ''}` },
+        h(
+          'div',
+          { class: 'quien' },
+          h('div', { class: 'de' }, esRey ? 'Rey · equipo de' : e.rey ? 'Retador · equipo de' : 'Equipo de'),
+          h('div', { class: 'nombre' }, capitanDe(id)),
+          h(
+            'div',
+            { class: 'meta' },
+            h('span', { class: 'chip' }, `${cant(id)} jugadores`),
+            esRey && h('span', { class: 'chip rey' }, `${seguidas(e.racha)} · ${tope ? `tope ${tope}` : 'sin tope'}`),
+            !esRey && ventaja && h('span', { class: 'chip rey' }, `+${S.cfg.puntosVentaja} ventaja`),
+          ),
+        ),
+        score && h('div', { class: 'tanteador', 'aria-label': `${pts} puntos` }, String(pts)),
       );
+    };
     const tarjeta = h(
       'section',
-      { class: 'tarjeta cancha' },
-      h('div', { class: 'etiqueta-chica' }, 'En cancha'),
-      fila(aId, e.rey === aId),
-      e.rey && h('div', { class: 'racha' }, `${seguidas(e.racha)} · ${tope ? `tope ${tope}` : 'sin tope'}`),
-      h('div', { class: 'vs' }, 'contra'),
-      fila(bId, false),
-      !e.rey && h('p', { class: 'suave' }, 'Partido de inicio: el que gane queda como rey.'),
-      e.rey && tope && e.racha + 1 >= tope && h('p', null, h('strong', null, `Si el rey gana llega al tope (${tope}): salen los dos y entran los dos próximos.`)),
+      { class: 'tarjeta cancha', 'aria-label': 'En cancha' },
+      h(
+        'div',
+        { class: 'cab' },
+        h('div', { class: 'etiqueta-chica' }, e.rey ? 'En cancha' : 'Partido de inicio'),
+        enCurso ? h('span', { class: 'vivo' }, 'En juego') : h('span', { class: 'chip suave' }, 'Por empezar'),
+      ),
+      h('div', { class: 'campo-juego' }, lado(aId, 'arriba', score?.a), h('div', { class: 'red', 'aria-hidden': 'true' }), lado(bId, 'abajo', score?.b)),
+      !e.rey && h('p', { class: 'suave' }, 'El que gane queda como rey.'),
+      e.rey && tope && e.racha + 1 >= tope && h('p', { class: 'aviso-tope' }, `Si el rey gana llega al tope (${tope}): salen los dos y entran los dos próximos.`),
       r.avisos.map((a) => h('p', null, h('strong', null, `${nombre(a.playerId)} juega con el equipo de ${capitanDe(a.juegaCon)} (su equipo titular).`))),
     );
     const sumar = (...xs) => tarjeta.append(...xs.filter((x) => x != null && x !== false));
     if (enCurso) {
-      const { a, b } = marcadorDe(enCurso);
-      sumar(
-        h('div', { class: 'en-juego' }, `${a} – ${b}`),
-        boton('Seguir arbitrando', () => ir('#/marcador'), 'pri grande'),
-      );
+      sumar(h('div', { style: { height: '12px' } }), boton([icono('silbato'), 'Seguir arbitrando'], () => ir('#/marcador'), 'pri grande'));
     } else {
       sumar(
-        h('div', { style: { height: '8px' } }),
-        boton('Arbitrar partido', () => ir('#/marcador'), 'pri grande'),
+        h('div', { style: { height: '12px' } }),
+        boton([icono('silbato'), 'Arbitrar partido'], () => ir('#/marcador'), 'pri grande'),
         !arb && h('div', { style: { height: '10px' } }),
         !arb && boton('Cargar solo resultado', () => ir('#/resultado'), 'sec ancho'),
       );
     }
     const lleva = e.desde ? Math.max(0, Math.round((ahora - e.desde) / MIN)) : 0;
-    sumar(h('p', { class: 'suave chico' }, `Llevan ${lleva} min · termina aprox. ${hora(ahora + resta * MIN)} (promedio ${Math.round(prom)} min)`));
+    sumar(h('div', { class: 'info-tiempo' }, h('span', null, `⏱ Llevan ${lleva} min`), h('span', null, `Termina ~${hora(ahora + resta * MIN)} · prom. ${Math.round(prom)} min`)));
     if (!arb && e.cola.length && !(enCurso && enCurso.points.length)) {
       const quienes = e.rey ? [bId] : [aId, bId];
       sumar(
@@ -162,7 +175,7 @@ export async function pantallaCancha() {
       h(
         'section',
         { class: 'proximo', 'aria-label': 'Próximo equipo' },
-        h('div', { class: 'etiqueta-chica' }, 'Próximo'),
+        h('div', { class: 'etiqueta-chica' }, 'Próximo en entrar'),
         h('div', { class: 'nombre' }, `Equipo de ${capitanDe(p1)}`),
         h('div', { class: 'espera' }, min1 < 3 ? 'Entra ya' : `Entra en ${esperaTexto(min1)} aprox. (${hora(ahora + min1 * MIN)})`),
         !arb && e.cola.length > 1 && boton(`No está ${capitanDe(p1)} → al final`, () => noEstaba(p1), 'btn ancho'),
@@ -182,7 +195,7 @@ export async function pantallaCancha() {
         'section',
         null,
         h('h2', null, `Cola (${e.cola.length})`),
-        resumenCierre && h('p', null, h('strong', null, resumenCierre)),
+        resumenCierre && h('div', { class: 'cierre-resumen' }, icono('reloj'), h('span', null, resumenCierre)),
         h(
           'ol',
           { class: 'cola' },
@@ -239,13 +252,9 @@ export async function pantallaCancha() {
       h(
         'nav',
         { class: 'grilla-botones', 'aria-label': 'Accesos' },
-        boton('+ Agregar equipo', () => ir('#/equipo/nuevo'), 'pri', { style: { gridColumn: '1 / -1', minHeight: '68px', fontSize: '1.25rem' } }),
-        boton(`Sueltos (${j.sueltos.length})`, () => ir('#/sueltos')),
-        boton('Estadísticas del día', () => ir(`#/estadisticas/${j.id}`)),
-        boton('Ranking del mes', () => ir('#/ranking')),
-        boton('Jugadores', () => ir('#/jugadores')),
-        boton('Configuración', () => ir('#/config')),
-        boton('🔒 Modo árbitro', activarArbitro),
+        boton([icono('mas'), 'Agregar equipo'], () => ir('#/equipo/nuevo'), 'pri agregar'),
+        boton([icono('sueltos'), `Sueltos (${j.sueltos.length})`], () => ir('#/sueltos'), 'sec apilado'),
+        boton([icono('candado'), 'Modo árbitro'], activarArbitro, 'sec apilado'),
       ),
     );
     if (retirados.length) {
@@ -258,7 +267,7 @@ export async function pantallaCancha() {
         ),
       );
     }
-    partes.push(h('div', { style: { height: '10px' } }), boton('Cerrar jornada', () => cerrarJornadaConRespaldo(j), 'sec ancho'));
+    partes.push(h('div', { style: { height: '10px' } }), boton([icono('cerrar'), 'Cerrar jornada'], () => cerrarJornadaConRespaldo(j), 'sec ancho'));
   } else {
     partes.push(h('p', { class: 'suave centro' }, 'En modo árbitro solo se puede arbitrar, cargar votos MVP y ver la cola.'));
   }
